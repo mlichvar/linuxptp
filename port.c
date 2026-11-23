@@ -3645,11 +3645,18 @@ struct port *port_open(const char *phc_device,
 		p->phc_index = phc_index;
 	p->jbod = config_get_int(cfg, interface_name(interface), "boundary_clock_jbod");
 	p->master_only = config_get_int(cfg, interface_name(interface), "serverOnly");
+	p->not_server = config_get_int(cfg, interface_name(interface), "notServer");
 	p->bmca = config_get_int(cfg, interface_name(interface), "BMCA");
 	p->trp = transport_create(cfg, config_get_int(cfg,
 			      interface_name(interface), "network_transport"));
 	if (!p->trp) {
 		goto err_log_name;
+	}
+
+	if (p->master_only && p->not_server && !port_is_uds(p)) {
+		pr_err("%s: both serverOnly and notServer are enabled.",
+		       p->log_name);
+		goto err_transport;
 	}
 
 	if (p->bmca == BMCA_NOOP && !port_is_uds(p)) {
@@ -3868,6 +3875,15 @@ int port_state_update(struct port *p, enum fsm_event event, int mdiff)
 			event = EV_INIT_COMPLETE;
 		}
 		next = p->state_machine(next, event, 0);
+	}
+
+	/* Override the master states if the notServer option is set. */
+	if (p->not_server && (next == PS_PRE_MASTER || next == PS_MASTER ||
+			      next == PS_GRAND_MASTER)) {
+		if (event == EV_RS_MASTER || event == EV_RS_GRAND_MASTER)
+			next = PS_PASSIVE;
+		else
+			next = PS_LISTENING;
 	}
 
 	if (mdiff) {

@@ -388,6 +388,17 @@ time stamps in the message to estimate the node's offset.
 The default is 0 (disabled).
 
 .TP
+.B notServer
+Setting this option to one (1) prevents the port from entering server states.
+It implements the ITU-T G.8275 notTimeTransmitter parameter. Unlike the
+\fBclientOnly\fR option, it is a port-specific option and it switches the port
+to the passive state when the BMCA indicates a server state, or the listening
+state if the port is not receiving announce messages. It cannot be combined
+with the \fBserverOnly\fR option and it has no effect with the \fBclientOnly\fR
+option.
+The default value is zero or false.
+
+.TP
 .B operLogPdelayReqInterval
 The Pdelay Request messages interval to be used once the clock enters
 the SERVO_LOCKED_STABLE state.  If the 'msg_interval_request' option

@@ -131,6 +131,7 @@ struct port {
 	int                 freq_est_interval;
 	int                 hybrid_e2e;
 	int                 master_only;
+	int                 not_server;
 	int                 match_transport_specific;
 	int                 msg_interval_request;
 	int                 min_neighbor_prop_delay;
