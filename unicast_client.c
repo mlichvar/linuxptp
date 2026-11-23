@@ -489,6 +489,8 @@ void unicast_client_grant(struct port *p, struct ptp_message *m,
 			ucma->state = unicast_fsm(ucma->state, UC_EV_GRANT_ANN);
 			ucma->portIdentity = m->header.sourcePortIdentity;
 			unicast_client_set_renewal(p, ucma, g->durationField);
+			/* Update the state if the server is already selected */
+			unicast_client_state_changed(p);
 		}
 		break;
 	case UC_NEED_SYDY:
