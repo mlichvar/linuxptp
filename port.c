@@ -212,13 +212,13 @@ int source_pid_eq(struct ptp_message *m1, struct ptp_message *m2)
 		      &m2->header.sourcePortIdentity);
 }
 
-enum fault_type last_fault_type(struct port *port)
+static enum fault_type last_fault_type(struct port *port)
 {
 	return port->last_fault_type;
 }
 
-void fault_interval(struct port *port, enum fault_type ft,
-		    struct fault_interval *i)
+static void fault_interval(struct port *port, enum fault_type ft,
+			   struct fault_interval *i)
 {
 	i->type = port->flt_interval_pertype[ft].type;
 	i->val = port->flt_interval_pertype[ft].val;
@@ -291,13 +291,13 @@ int set_tmo_random(int fd, double min, double span, int log_seconds)
 	return timerfd_settime(fd, 0, &tmo, NULL);
 }
 
-int port_set_fault_timer_log(struct port *port,
-			     unsigned int scale, int log_seconds)
+static int port_set_fault_timer_log(struct port *port,
+				    unsigned int scale, int log_seconds)
 {
 	return set_tmo_log(port->fault_fd, scale, log_seconds);
 }
 
-int port_set_fault_timer_lin(struct port *port, int seconds)
+static int port_set_fault_timer_lin(struct port *port, int seconds)
 {
 	return set_tmo_lin(port->fault_fd, seconds);
 }
@@ -332,6 +332,11 @@ static int port_clr_fault_tmo(struct port *p)
 		return 0;
 	}
 	return port_set_fault_timer_lin(p, 0);
+}
+
+static int port_link_status_get(struct port *p)
+{
+	return !!(p->link_status & LINK_UP);
 }
 
 void port_fault_timeout(struct port *p)
@@ -3461,11 +3466,6 @@ int port_number(struct port *p)
 const char *port_log_name(struct port *p)
 {
 	return p->log_name;
-}
-
-int port_link_status_get(struct port *p)
-{
-	return !!(p->link_status & LINK_UP);
 }
 
 int port_manage(struct port *p, struct port *ingress, struct ptp_message *msg)
